@@ -1,10 +1,13 @@
 const express = require('express')
+const cors = require('cors') 
 const app = express()  
-app.use(express.json())
 const port = 8080
 const swaggerUi = require('swagger-ui-express')
 const yamljs = require('yamljs')
 const swaggerDocument = yamljs.load('./docs/swagger.yaml')
+
+app.use(cors()) 
+app.use(express.json())
 
 const games = [
     {id: 1, name: "Witcher 3", price: 29.99},
