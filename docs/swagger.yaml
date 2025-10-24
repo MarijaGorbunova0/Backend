@@ -1,63 +1,125 @@
 openapi: 3.0.2
 info:
-    title: New API
-    version: 1.0.0
-    description: A brand new API with no content.  Go nuts!
+  title: Games API
+  version: 1.0.0
+  description: API for managing games
 paths:
-    /games:
-        get:
-            tags:
-                - games
-            responses:
-                '200':
-                    content:
-                        application/json:
-                            examples:
-                                List of games:
-                                    value:
-                                        - Cyberpunk 2077
-                                        - Minecraft
-                    description: application/json
-            description: returns a list of all games
-    '/games/{id}':
-        get:
-            tags:
-                - details
-            responses:
-                '200':
-                    content:
-                        application/json:
-                            schema:
-                                type: array
-                                items:
-                                    type: string
-                            examples:
-                                Full datalis:
-                                    value:
-                                        id: 1
-                                        name: Minecraft
-                                        price: 1
-                    description: returns full detalis
-                '404':
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/error'
-                            examples:
-                                error:
-                                    value:
-                                        error: Error message.
-                    description: Game was not found in games array
-            operationId: id
-            description: dfd
+  /games:
+    get:
+      tags:
+        - games
+      responses:
+        '200':
+          description: Returns a list of all games
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/game'
+    post:
+      tags:
+        - games
+      summary: Creates a new game
+      description: Creates a new game
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/new-game'
+      responses:
+        '201':
+          description: Game created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/game'
+        '400':
+          description: One or all params are missing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/error'
+
+  '/games/{id}':
+    get:
+      tags:
+        - games
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Returns full details of a game
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/game'
+        '404':
+          description: Game was not found in games array
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/error'
+    delete:
+      tags:
+        - games
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Game deleted successfully
+        '404':
+          description: Game was not found in games array
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/error'
+
 components:
-    schemas:
+  schemas:
+    game:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        price:
+          type: number
+          format: float
+      example:
+        id: 1
+        name: Minecraft
+        price: 26.99
+
+    new-game:
+      type: object
+      required:
+        - name
+        - price
+      properties:
+        name:
+          type: string
+        price:
+          type: number
+          format: float
+      example:
+        name: Tetris
+        price: 0.99
+
+    error:
+      type: object
+      properties:
         error:
-            title: Root Type for error
-            description: Game was not found in games array
-            type: object
-            properties:
-                error:
-                    type: string
-            example:
-                error: Error message.
+          type: string
+      example:
+        error: Error message.
